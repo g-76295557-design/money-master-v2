@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Money Master V2 钱币大师</title>
+  <style>
+    body{margin:0;font-family:"Microsoft YaHei",Arial,sans-serif;background:linear-gradient(135deg,#fff7d6,#e3f2fd);color:#1b1b1b;}
+    .wrap{max-width:900px;margin:18px auto;background:#fff;border-radius:22px;padding:22px;box-shadow:0 6px 20px rgba(0,0,0,.15);}
+    h1{text-align:center;font-size:42px;margin:8px 0;color:#0d47a1;}
+    h2{text-align:center;font-size:22px;margin:0 0 15px;color:#d32f2f;}
+    .top{display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px;background:#f1f8ff;border:2px solid #90caf9;border-radius:16px;padding:12px;font-size:20px;font-weight:bold;}
+    .card{margin-top:18px;border:3px solid #42a5f5;border-radius:20px;padding:20px;min-height:250px;}
+    .level{font-size:24px;font-weight:bold;color:#1565c0;margin-bottom:12px;}
+    .question{font-size:30px;text-align:center;line-height:1.6;margin:20px 0;font-weight:bold;}
+    input{display:block;width:80%;max-width:380px;margin:15px auto;padding:14px;font-size:26px;border-radius:12px;border:2px solid #777;text-align:center;}
+    .btns{text-align:center;}
+    button{font-size:20px;padding:12px 20px;margin:8px;border:none;border-radius:12px;cursor:pointer;color:white;background:#1976d2;font-weight:bold;}
+    button.secondary{background:#43a047;} button.warning{background:#f57c00;}
+    .feedback{text-align:center;font-size:24px;font-weight:bold;margin-top:15px;min-height:36px;}
+    .correct{color:#2e7d32;} .wrong{color:#c62828;}
+    .hint{background:#fffde7;border-left:8px solid #fbc02d;padding:12px;border-radius:10px;font-size:19px;margin-top:15px;line-height:1.5;}
+    .final{text-align:center;font-size:26px;line-height:1.7;margin-top:18px;font-weight:bold;}
+    .small{text-align:center;color:#555;font-size:15px;margin-top:10px;}
+    .rabbit{text-align:center;font-size:44px;}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="rabbit">🐰 💰 🧮</div>
+  <h1>Money Master V2 钱币大师</h1>
+  <h2>单元4：RM10 000以内的钱币减法</h2>
+  <div class="top">
+    <div>题目：<span id="num">1</span>/<span id="total"></span></div>
+    <div>分数：<span id="score">0</span></div>
+    <div>等级：<span id="rank">开始挑战</span></div>
+  </div>
+  <div class="card">
+    <div class="level" id="level"></div>
+    <div class="question" id="question"></div>
+    <input id="answer" type="text" placeholder="输入答案，如 RM0.50 / 50 sen" />
+    <div class="btns">
+      <button onclick="checkAnswer()">检查答案</button>
+      <button class="secondary" onclick="nextQuestion()">下一题</button>
+      <button class="warning" onclick="restart()">重新开始</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="hint" id="hint">小提示：RM 与 sen 要统一单位，小数点要对齐。连减法一次只减两个数。</div>
+    <div class="final" id="final"></div>
+  </div>
+  <div class="small">Cikgu Hi 数学游戏｜技能迁移与旧知识整合</div>
+</div>
+<script>
+const questions = [
+  {level:"第一关：RM 与 sen 的转换", q:"35 sen = ______", a:["RM0.35","RM 0.35","0.35"], hint:"35 sen = RM0.35"},
+  {level:"第一关：RM 与 sen 的转换", q:"250 sen = ______", a:["RM2.50","RM 2.50","2.50"], hint:"100 sen = RM1.00，所以250 sen = RM2.50。"},
+  {level:"第一关：RM 与 sen 的转换", q:"RM0.80 = ______ sen", a:["80","80sen","80 SEN"], hint:"RM0.80 = 80 sen。"},
+  {level:"第一关：RM 与 sen 的转换", q:"RM2.50 = ______ sen", a:["250","250sen","250 SEN"], hint:"RM2.50 = 250 sen。"},
+  {level:"第二关：RM 标准写法", q:"RM25 = ______", a:["RM25.00","RM 25.00","25.00"], hint:"RM25 = RM25.00。"},
+  {level:"第二关：RM 标准写法", q:"RM380 = ______", a:["RM380.00","RM 380.00","380.00"], hint:"RM380 = RM380.00。"},
+  {level:"第二关：RM 标准写法", q:"RM2 500 = ______", a:["RM2500.00","RM 2500.00","2500.00","RM2,500.00","RM 2,500.00"], hint:"RM2 500 = RM2500.00。"},
+  {level:"第二关：RM 标准写法", q:"RM10 000 = ______", a:["RM10000.00","RM 10000.00","10000.00","RM10,000.00","RM 10,000.00"], hint:"RM10 000 = RM10000.00。"},
+  {level:"第三关：两个币值减法", q:"RM8 500.00 − RM2 378.80 = ______", a:["RM6121.20","RM 6121.20","6121.20","RM6,121.20","RM 6,121.20"], hint:"8500.00 − 2378.80 = 6121.20。"},
+  {level:"第三关：两个币值减法", q:"RM6 420.00 − RM1 259.50 = ______", a:["RM5160.50","RM 5160.50","5160.50","RM5,160.50","RM 5,160.50"], hint:"6420.00 − 1259.50 = 5160.50。"},
+  {level:"第三关：两个币值减法", q:"RM9 000.00 − RM3 580.30 = ______", a:["RM5419.70","RM 5419.70","5419.70","RM5,419.70","RM 5,419.70"], hint:"9000.00 − 3580.30 = 5419.70。"},
+  {level:"第四关：三个币值连减法", q:"RM2 500 − RM1 250.50 − 50 sen = ______", a:["RM1249.00","RM 1249.00","1249.00","RM1,249.00","RM 1,249.00"], hint:"50 sen = RM0.50。2500.00 − 1250.50 − 0.50 = 1249.00。"},
+  {level:"第四关：三个币值连减法", q:"RM8 000 − RM2 380.40 − RM1 250 = ______", a:["RM4369.60","RM 4369.60","4369.60","RM4,369.60","RM 4,369.60"], hint:"8000.00 − 2380.40 − 1250.00 = 4369.60。"},
+  {level:"第四关：三个币值连减法", q:"RM9 500 − RM3 800.50 − RM299.50 = ______", a:["RM5400.00","RM 5400.00","5400.00","RM5,400.00","RM 5,400.00"], hint:"9500.00 − 3800.50 − 299.50 = 5400.00。"},
+  {level:"第五关：生活应用题", q:"阿明有 RM8 500。买电脑 RM2 399.90，再买书包 RM125.50。还剩多少钱？", a:["RM5974.60","RM 5974.60","5974.60","RM5,974.60","RM 5,974.60"], hint:"8500.00 − 2399.90 − 125.50 = 5974.60。"},
+  {level:"第五关：生活应用题", q:"妈妈有 RM10 000。买冰箱 RM3 250，再买洗衣机 RM1 899.90。还剩多少钱？", a:["RM4850.10","RM 4850.10","4850.10","RM4,850.10","RM 4,850.10"], hint:"10000.00 − 3250.00 − 1899.90 = 4850.10。"}
+];
+let current=0, score=0, answered=false;
+document.getElementById("total").innerText=questions.length;
+function normalize(x){return x.replace(/\s+/g,"").replace(/,/g,"").toUpperCase();}
+function show(){
+  const item=questions[current];
+  document.getElementById("num").innerText=current+1;
+  document.getElementById("level").innerText=item.level;
+  document.getElementById("question").innerText=item.q;
+  document.getElementById("answer").value="";
+  document.getElementById("feedback").innerHTML="";
+  document.getElementById("hint").innerText="小提示：RM 与 sen 要统一单位，小数点要对齐。连减法一次只减两个数。";
+  document.getElementById("final").innerHTML="";
+  answered=false;
+}
+function updateRank(){
+  const percent=score/questions.length; let rank="继续努力";
+  if(percent>=0.9) rank="🏆 钱币大师";
+  else if(percent>=0.75) rank="🥇 钱币高手";
+  else if(percent>=0.55) rank="🥈 钱币小达人";
+  document.getElementById("rank").innerText=rank;
+}
+function checkAnswer(){
+  if(answered) return;
+  const item=questions[current];
+  const user=normalize(document.getElementById("answer").value);
+  const correct=item.a.map(normalize);
+  if(correct.includes(user)){
+    score++; document.getElementById("score").innerText=score;
+    document.getElementById("feedback").innerHTML="<span class='correct'>✅ 答对了！太棒了！</span>";
+  }else{
+    document.getElementById("feedback").innerHTML="<span class='wrong'>❌ 还不对，再想一想。</span>";
+    document.getElementById("hint").innerText="提示："+item.hint;
+  }
+  answered=true; updateRank();
+  if(current===questions.length-1) finalMessage();
+}
+function nextQuestion(){
+  if(current<questions.length-1){current++; show();}
+  else finalMessage();
+}
+function finalMessage(){
+  updateRank();
+  let msg="";
+  if(score>=15) msg="🏆 恭喜你！你是真正的 Money Master 钱币大师！";
+  else if(score>=12) msg="🥇 很好！你已经是钱币高手！";
+  else if(score>=9) msg="🥈 不错！继续练习 RM 与 sen 转换。";
+  else msg="💪 加油！请复习 RM标准写法、小数点对齐和连减法。";
+  document.getElementById("final").innerHTML=msg+"<br>最终得分："+score+" / "+questions.length;
+}
+function restart(){
+  current=0; score=0;
+  document.getElementById("score").innerText="0";
+  document.getElementById("rank").innerText="开始挑战";
+  show();
+}
+show();
+</script>
+</body>
+</html>
